@@ -1,37 +1,46 @@
 import type { Product } from "../types/product.js";
+import { prisma } from "../database/prismaClient.js";
 
-const products: Product[] = [];
-
-export function saveProduct(product: Product): void {
-  products.push(product);
+export async function saveProduct(product: Product): Promise<Product> {
+  return prisma.product.create({ data: product });
 }
 
-export function findAllProducts(): Product[] {
-  return [...products];
+export async function findAllProducts(): Promise<Product[]> {
+  return prisma.product.findMany();
 }
 
-export function findProductById(productId: string): Product | undefined {
-  return products.find((product) => product.id === productId);
+export async function findProductById(
+  productId: string,
+): Promise<Product | undefined> {
+  const product = await prisma.product.findUnique({ where: { id: productId } });
+  return product ?? undefined;
 }
 
-export function replaceProduct(product: Product): boolean {
-  const index = products.findIndex(
-    (currentProduct) => currentProduct.id === product.id,
-  );
-  if (index === -1) {
-    return false;
-  }
-  products[index] = product;
-
-  return true;
+export async function replaceProduct(product: Product): Promise<boolean> {
+  const result = await prisma.product.updateMany({
+    where: { id: product.id },
+    data: {
+      name: product.name,
+      price: product.price,
+      description: product.description,
+      quantityInStock: product.quantityInStock,
+      category: product.category,
+    },
+  });
+  return result.count > 0;
 }
 
-export function findProductsByCategory(category: string): Product[]{
-  return products.filter((product) =>  product.category === category)
-  
+export async function findProductsByCategory(
+  category: string,
+): Promise<Product[]> {
+  return prisma.product.findMany({ where: { category } });
 }
 
-export function findProductsWithStockAtMost(threshold: number): Product[]{
-  return products.filter((product) => product.quantityInStock <= threshold);
+export async function findProductsWithStockAtMost(
+  threshold: number,
+): Promise<Product[]> {
+  const result = await prisma.product.findMany({
+    where: { quantityInStock: { lte: threshold } },
+  });
+  return result;
 }
-

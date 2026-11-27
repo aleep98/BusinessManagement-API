@@ -1,12 +1,23 @@
 import type { Product, CreateProductInput } from "../types/product.js";
 import type { MovementType, StockMovement } from "../types/stockMovement.js";
 import { randomUUID } from "node:crypto";
-import { findMovementsByProductId, saveMovement } from "../repositories/stockMovementRepository.js";
-import { saveProduct, findAllProducts, findProductById, replaceProduct, findProductsByCategory, findProductsWithStockAtMost } from "../repositories/productRepository.js";
+import {
+  findMovementsByProductId,
+  saveMovement,
+} from "../repositories/stockMovementRepository.js";
+import {
+  saveProduct,
+  findAllProducts,
+  findProductById,
+  replaceProduct,
+  findProductsByCategory,
+  findProductsWithStockAtMost,
+} from "../repositories/productRepository.js";
 import type { UpdateProductInput } from "../types/product.js";
 
-
-export function createProduct(product: CreateProductInput): Product {
+export async function createProduct(
+  product: CreateProductInput,
+): Promise<Product> {
   if (product.price <= 0 || product.quantityInStock < 0) {
     throw new Error(
       "The price must be greater than zero, and quantity must be zero or greater",
@@ -25,17 +36,19 @@ export function createProduct(product: CreateProductInput): Product {
     createdAt: date,
     updatedAt: date,
   };
-  saveProduct(myProduct)
-  return myProduct;
+  const savedProduct = await saveProduct(myProduct);
+  return savedProduct;
 }
 
-export function getProductById(productId: string): Product | undefined  {
-  return findProductById(productId)
+export async function getProductById(
+  productId: string,
+): Promise<Product | undefined> {
+  return findProductById(productId);
 }
 
-export function listProducts(category?: string): Product[] {
-  if(category === undefined){
-    return findAllProducts()
+export async function listProducts(category?: string): Promise<Product[]> {
+  if (category === undefined) {
+    return findAllProducts();
   }
 
   return findProductsByCategory(category);
@@ -77,24 +90,27 @@ export function updateProductStock(
   };
 }
 
-export function updateProduct(productId: string, changes: UpdateProductInput): Product | undefined{
-   const currentProduct = findProductById(productId);
+export async function updateProduct(
+  productId: string,
+  changes: UpdateProductInput,
+): Promise<Product | undefined> {
+  const currentProduct = await findProductById(productId);
 
-   if(currentProduct === undefined){
-    return undefined
-   }
+  if (currentProduct === undefined) {
+    return undefined;
+  }
 
-   const updatedProduct: Product = {
+  const updatedProduct: Product = {
     ...currentProduct,
     ...changes,
     updatedAt: new Date(),
-   }
+  };
 
-   if(!replaceProduct(updatedProduct)) {
+  if (!(await replaceProduct(updatedProduct))) {
     return undefined;
-   }
+  }
 
-   return updatedProduct;
+  return updatedProduct;
 }
 
 export function createStockMovement(
@@ -107,26 +123,34 @@ export function createStockMovement(
     productId: product.id,
     quantity: quantity,
     createdAt: new Date(),
-    type: movementType
+    type: movementType,
   };
 }
 
-export function adjustStock (product: Product, movementType: MovementType, quantity: number ) {
-  const updatedProduct = updateProductStock(product, movementType, quantity)
-  if(!replaceProduct(updatedProduct)) {
+export async function adjustStock(
+  product: Product,
+  movementType: MovementType,
+  quantity: number,
+): Promise<{ updatedProduct: Product; movement: StockMovement }> {
+  const updatedProduct = updateProductStock(product, movementType, quantity);
+  if (!(await replaceProduct(updatedProduct))) {
     throw new Error("Product not found.");
   }
-  const movement = createStockMovement(product, movementType, quantity)
+  const movement = createStockMovement(product, movementType, quantity);
 
-  saveMovement(movement)
+  saveMovement(movement);
 
-  return { updatedProduct, movement}
+  return { updatedProduct, movement };
 }
 
-export function listStockMovementsByProductId(productId: string): StockMovement[] {
-  return findMovementsByProductId(productId)
+export function listStockMovementsByProductId(
+  productId: string,
+): StockMovement[] {
+  return findMovementsByProductId(productId);
 }
 
-export function listLowStockProducts(threshold: number): Product[]{
-  return findProductsWithStockAtMost(threshold)
+export async function listLowStockProducts(
+  threshold: number,
+): Promise<Product[]> {
+  return findProductsWithStockAtMost(threshold);
 }
