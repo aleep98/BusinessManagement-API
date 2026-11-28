@@ -9,25 +9,25 @@ import {
 import { createProductSchema } from "../schemas/createProductSchema.js";
 import { updateProductSchema } from "../schemas/updateProductSchema.js";
 
-export function listProductsController(req: Request, res: Response) {
+export async function listProductsController(req: Request, res: Response) {
   const category = req.query.category;
 
   if (category !== undefined && typeof category !== "string") {
     return res.status(400).json({ message: "Invalid category." });
   }
-  return res.json(listProducts(category));
+  return res.json(await listProducts(category));
 }
 
-export function createProductController(req: Request, res: Response) {
+export async function createProductController(req: Request, res: Response) {
   const result = createProductSchema.safeParse(req.body);
   if (result.success === false) {
     return res.status(400).json({ errors: result.error.issues });
   }
-  const newProduct = createProduct(result.data);
+  const newProduct = await createProduct(result.data);
   return res.status(201).json(newProduct);
 }
 
-export function getProductByIdController(req: Request, res: Response) {
+export async function getProductByIdController(req: Request, res: Response) {
   const id = req.params.id;
 
   if (typeof id !== "string") {
@@ -36,7 +36,7 @@ export function getProductByIdController(req: Request, res: Response) {
       message: "Invalid product ID",
     });
   }
-  const product = getProductById(id);
+  const product = await getProductById(id);
   if (product === undefined) {
     return res
       .status(404)
@@ -45,7 +45,7 @@ export function getProductByIdController(req: Request, res: Response) {
   return res.json(product);
 }
 
-export function updateProductController(req: Request, res: Response) {
+export async function updateProductController(req: Request, res: Response) {
   const id = req.params.id;
 
   if (typeof id !== "string") {
@@ -68,7 +68,7 @@ export function updateProductController(req: Request, res: Response) {
     });
   }
 
-  const updatedProduct = updateProduct(id, changes);
+  const updatedProduct = await updateProduct(id, changes);
   if (updatedProduct === undefined) {
     return res.status(404).json({ errors: "Product not found." });
   }
@@ -76,7 +76,10 @@ export function updateProductController(req: Request, res: Response) {
   return res.json(updatedProduct);
 }
 
-export function listLowStockProductsController(req: Request, res: Response) {
+export async function listLowStockProductsController(
+  req: Request,
+  res: Response,
+) {
   const rawThreshold = req.query.threshold;
 
   if (typeof rawThreshold !== "string" || rawThreshold.trim() === "") {
@@ -95,5 +98,5 @@ export function listLowStockProductsController(req: Request, res: Response) {
     });
   }
 
-  return res.json(listLowStockProducts(threshold));
+  return res.json(await listLowStockProducts(threshold));
 }

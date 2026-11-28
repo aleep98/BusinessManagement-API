@@ -1,8 +1,15 @@
 import type { Request, Response } from "express";
 import { createStockMovementSchema } from "../schemas/createStockMovementSchema.js";
-import { adjustStock, getProductById, listStockMovementsByProductId } from "../services/productService.js";
+import {
+  adjustStock,
+  getProductById,
+  listStockMovementsByProductId,
+} from "../services/productService.js";
 
-export function createStockMovementController(req: Request, res: Response) {
+export async function createStockMovementController(
+  req: Request,
+  res: Response,
+) {
   const id = req.params.id;
   if (typeof id !== "string")
     return res.status(400).json({
@@ -15,14 +22,14 @@ export function createStockMovementController(req: Request, res: Response) {
     return res.status(400).json({ errors: result.error.issues });
   }
 
-  const product = getProductById(id);
+  const product = await getProductById(id);
   if (product === undefined) {
     return res
       .status(404)
       .json({ success: false, message: "Product not found!" });
   }
   try {
-    const adjustment = adjustStock(
+    const adjustment = await adjustStock(
       product,
       result.data.type,
       result.data.quantity,
@@ -43,21 +50,24 @@ export function createStockMovementController(req: Request, res: Response) {
   }
 }
 
-export function listStockMovementsController(req: Request, res: Response){
-    const id = req.params.id;
+export async function listStockMovementsController(
+  req: Request,
+  res: Response,
+) {
+  const id = req.params.id;
 
-    if (typeof id !== "string")
+  if (typeof id !== "string")
     return res.status(400).json({
       success: false,
     });
 
-    const product = getProductById(id);
+  const product = await getProductById(id);
 
-    if (product === undefined) {
+  if (product === undefined) {
     return res
       .status(404)
       .json({ success: false, message: "Product not found!" });
   }
-   const movements = listStockMovementsByProductId(id)
-   return res.json(movements)
+  const movements = await listStockMovementsByProductId(id);
+  return res.json(movements);
 }
