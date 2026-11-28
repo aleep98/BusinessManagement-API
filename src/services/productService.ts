@@ -138,14 +138,14 @@ export async function adjustStock(
   }
   const movement = createStockMovement(product, movementType, quantity);
 
-  saveMovement(movement);
+  await saveMovement(movement);
 
   return { updatedProduct, movement };
 }
 
-export function listStockMovementsByProductId(
+export async function listStockMovementsByProductId(
   productId: string,
-): StockMovement[] {
+): Promise<StockMovement[]> {
   return findMovementsByProductId(productId);
 }
 

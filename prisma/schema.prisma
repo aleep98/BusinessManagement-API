@@ -25,13 +25,18 @@ model Product {
 }
 
 model StockMovement {
-  id        String   @id @default(uuid())
+  id        String       @id @default(uuid())
   productId String
   quantity  Float
-  type      String
-  createdAt DateTime @default(now())
+  type      MovementType
+  createdAt DateTime     @default(now())
 
   product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([productId])
+}
+
+enum MovementType {
+  entry
+  loss
 }

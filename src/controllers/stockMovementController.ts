@@ -68,6 +68,6 @@ export async function listStockMovementsController(
       .status(404)
       .json({ success: false, message: "Product not found!" });
   }
-  const movements = listStockMovementsByProductId(id);
+  const movements = await listStockMovementsByProductId(id);
   return res.json(movements);
 }
