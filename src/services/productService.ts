@@ -14,6 +14,7 @@ import {
   findProductsWithStockAtMost,
 } from "../repositories/productRepository.js";
 import type { UpdateProductInput } from "../types/product.js";
+import { saveStockAdjustment } from "../repositories/stockAdjustmentRepository.js";
 
 export async function createProduct(
   product: CreateProductInput,
@@ -133,14 +134,10 @@ export async function adjustStock(
   quantity: number,
 ): Promise<{ updatedProduct: Product; movement: StockMovement }> {
   const updatedProduct = updateProductStock(product, movementType, quantity);
-  if (!(await replaceProduct(updatedProduct))) {
-    throw new Error("Product not found.");
-  }
+  
   const movement = createStockMovement(product, movementType, quantity);
 
-  await saveMovement(movement);
-
-  return { updatedProduct, movement };
+  return saveStockAdjustment(updatedProduct, movement);
 }
 
 export async function listStockMovementsByProductId(
