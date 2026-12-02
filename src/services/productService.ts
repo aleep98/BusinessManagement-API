@@ -47,12 +47,13 @@ export async function getProductById(
   return findProductById(productId);
 }
 
-export async function listProducts(category?: string): Promise<Product[]> {
-  if (category === undefined) {
-    return findAllProducts();
+export async function listProducts(page: number, limit: number, category?: string): Promise<Product[]> {
+  const skip = (page - 1) * limit;
+  if ( category === undefined) {
+    return findAllProducts(skip, limit);
   }
 
-  return findProductsByCategory(category);
+  return findProductsByCategory(skip, limit, category);
 }
 
 export function calculateNewStock(
