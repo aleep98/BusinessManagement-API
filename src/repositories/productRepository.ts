@@ -5,8 +5,8 @@ export async function saveProduct(product: Product): Promise<Product> {
   return prisma.product.create({ data: product });
 }
 
-export async function findAllProducts(): Promise<Product[]> {
-  return prisma.product.findMany();
+export async function findAllProducts(skip: number, take: number): Promise<Product[]> {
+  return prisma.product.findMany({ skip, take });
 }
 
 export async function findProductById(
@@ -30,10 +30,10 @@ export async function replaceProduct(product: Product): Promise<boolean> {
   return result.count > 0;
 }
 
-export async function findProductsByCategory(
+export async function findProductsByCategory(skip: number, take: number,
   category: string,
 ): Promise<Product[]> {
-  return prisma.product.findMany({ where: { category } });
+  return prisma.product.findMany({ where: { category }, skip, take });
 }
 
 export async function findProductsWithStockAtMost(

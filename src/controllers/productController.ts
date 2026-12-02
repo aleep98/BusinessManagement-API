@@ -10,12 +10,30 @@ import { createProductSchema } from "../schemas/createProductSchema.js";
 import { updateProductSchema } from "../schemas/updateProductSchema.js";
 
 export async function listProductsController(req: Request, res: Response) {
+
+  const rawPage = req.query.page;
+  const rawLimit = req.query.limit;
+
+  if (
+    (rawPage !== undefined && typeof rawPage !== "string") ||
+    (rawLimit !== undefined && typeof rawLimit !== "string")
+  ) {
+    return res.status(400).json({ message: "Invalid pagination parameters." });
+  }
+  
+  const page = rawPage === undefined ? 1 : Number(rawPage);
+  const limit = rawLimit === undefined ? 10 : Number(rawLimit);
+
+  if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
+    return res.status(400).json({ message: "Page must be a positive integer and limit must be between 1 and 100." });
+  }
+
   const category = req.query.category;
 
   if (category !== undefined && typeof category !== "string") {
     return res.status(400).json({ message: "Invalid category." });
   }
-  return res.json(await listProducts(category));
+  return res.json(await listProducts(page, limit, category));
 }
 
 export async function createProductController(req: Request, res: Response) {
