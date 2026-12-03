@@ -44,3 +44,10 @@ export async function findProductsWithStockAtMost(
   });
   return result;
 }
+
+export function countProducts(category?: string): Promise<number> {
+  if (category !== undefined) {
+    return prisma.product.count({ where: { category } });
+  }
+  return prisma.product.count();
+}
