@@ -12,8 +12,9 @@ import {
   replaceProduct,
   findProductsByCategory,
   findProductsWithStockAtMost,
+  countProducts,
 } from "../repositories/productRepository.js";
-import type { UpdateProductInput } from "../types/product.js";
+import type { UpdateProductInput, ProductPagination } from "../types/product.js";
 import { saveStockAdjustment } from "../repositories/stockAdjustmentRepository.js";
 
 export async function createProduct(
@@ -47,13 +48,30 @@ export async function getProductById(
   return findProductById(productId);
 }
 
-export async function listProducts(page: number, limit: number, category?: string): Promise<Product[]> {
+export async function listProducts(
+  page: number,
+  limit: number,
+  category?: string,
+): Promise<ProductPagination> {
   const skip = (page - 1) * limit;
-  if ( category === undefined) {
-    return findAllProducts(skip, limit);
-  }
 
-  return findProductsByCategory(skip, limit, category);
+  const products =
+    category === undefined
+      ? await findAllProducts(skip, limit)
+      : await findProductsByCategory(skip, limit, category);
+
+  const totalProducts = await countProducts(category);
+  const totalPages = Math.ceil(totalProducts / limit);
+
+  return {
+    products,
+    pagination: {
+      page,
+      limit,
+      totalProducts,
+      totalPages,
+    },
+  };
 }
 
 export function calculateNewStock(

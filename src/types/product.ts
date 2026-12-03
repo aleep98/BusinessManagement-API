@@ -18,4 +18,15 @@ export interface CreateProductInput {
     category: string,
 }
 
+export interface ProductPagination {
+    products: Product[],
+    pagination: {
+        page: number,
+        limit: number,
+        totalProducts: number,
+        totalPages: number
+    }
+}
+
+
 export type UpdateProductInput = Partial<CreateProductInput>;
