@@ -28,5 +28,7 @@ export interface ProductPagination {
     }
 }
 
+export type ProductSortField = 'name' | 'price' | 'quantityInStock';
+export type SortOrder = 'asc' | 'desc';
 
 export type UpdateProductInput = Partial<CreateProductInput>;
