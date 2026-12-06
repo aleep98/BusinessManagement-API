@@ -5,8 +5,14 @@ export async function saveProduct(product: Product): Promise<Product> {
   return prisma.product.create({ data: product });
 }
 
-export async function findAllProducts(skip: number, take: number, sortField: ProductSortField, sortOrder: SortOrder): Promise<Product[]> {
-  return prisma.product.findMany({ skip, take, orderBy: { [sortField]: sortOrder } });
+export async function findAllProducts(skip: number, take: number, sortField: ProductSortField, sortOrder: SortOrder, search?: string): Promise<Product[]> {
+  const whereClause = search === undefined ? {} : {
+    OR: [
+      { name: { contains: search} },
+      { description: { contains: search } }
+    ]
+  };
+  return prisma.product.findMany({ skip, take, orderBy: { [sortField]: sortOrder }, where: whereClause });
 }
 
 export async function findProductById(
@@ -31,9 +37,17 @@ export async function replaceProduct(product: Product): Promise<boolean> {
 }
 
 export async function findProductsByCategory(skip: number, take: number, sortField: ProductSortField, sortOrder: SortOrder,
-  category: string,
+  category: string, search?: string
 ): Promise<Product[]> {
-  return prisma.product.findMany({ where: { category }, skip, take, orderBy: { [sortField]: sortOrder } });
+  const whereClause = search === undefined ? { category } :
+  {
+    category,
+    OR: [
+      { name: { contains: search} },
+      { description: { contains: search} }
+    ]
+  }
+  return prisma.product.findMany({ where: whereClause, skip, take, orderBy: { [sortField]: sortOrder } });
 }
 
 export async function findProductsWithStockAtMost(
@@ -45,9 +59,17 @@ export async function findProductsWithStockAtMost(
   return result;
 }
 
-export function countProducts(category?: string): Promise<number> {
-  if (category !== undefined) {
-    return prisma.product.count({ where: { category } });
-  }
-  return prisma.product.count();
+export function countProducts(category?: string, search?: string): Promise<number> {
+  const whereClause = {
+    ...(category !== undefined ? { category } : {}),
+    ...(search !== undefined
+      ? {
+          OR: [
+            { name: { contains: search } },
+            { description: { contains: search } },
+          ],
+        }
+      : {}),
+  };
+  return prisma.product.count({ where: whereClause });
 }

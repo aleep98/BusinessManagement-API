@@ -14,9 +14,16 @@ export async function listProductsController(req: Request, res: Response) {
   const rawLimit = req.query.limit;
   const rawSortBy = req.query.sortBy;
   const rawOrder = req.query.order;
-
+  
   const selectedSortBy = rawSortBy ?? "name";
   const selectedOrder = rawOrder ?? "asc";
+  const rawSearch = req.query.search;
+
+  if (rawSearch !== undefined && typeof rawSearch !== "string") {
+    return res.status(400).json({ message: "Invalid search parameter." });
+  }
+
+  const search = rawSearch?.trim() || undefined;
 
   if (
     selectedSortBy !== "name" &&
@@ -63,7 +70,7 @@ export async function listProductsController(req: Request, res: Response) {
   if (category !== undefined && typeof category !== "string") {
     return res.status(400).json({ message: "Invalid category." });
   }
-  return res.json(await listProducts(page, limit, selectedSortBy, selectedOrder, category));
+  return res.json(await listProducts(page, limit, selectedSortBy, selectedOrder, category, search));
 }
 
 export async function createProductController(req: Request, res: Response) {
