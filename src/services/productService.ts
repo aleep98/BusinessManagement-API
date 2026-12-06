@@ -54,15 +54,16 @@ export async function listProducts(
   sortField: ProductSortField = 'name',
   sortOrder: SortOrder = 'asc',
   category?: string,
+  search?: string
 ): Promise<ProductPagination> {
   const skip = (page - 1) * limit;
 
   const products =
     category === undefined
-      ? await findAllProducts(skip, limit, sortField, sortOrder)
-      : await findProductsByCategory(skip, limit, sortField, sortOrder, category);
+      ? await findAllProducts(skip, limit, sortField, sortOrder, search)
+      : await findProductsByCategory(skip, limit, sortField, sortOrder, category, search);
 
-  const totalProducts = await countProducts(category);
+  const totalProducts = await countProducts(category, search);
   const totalPages = Math.ceil(totalProducts / limit);
 
   return {
