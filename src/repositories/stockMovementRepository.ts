@@ -1,4 +1,4 @@
-import type { StockMovement } from "../types/stockMovement.js";
+import type { MovementType, StockMovement } from "../types/stockMovement.js";
 import { prisma } from "../database/prismaClient.js";
 
 export async function saveMovement(
@@ -8,7 +8,11 @@ export async function saveMovement(
 }
 
 export async function findMovementsByProductId(
-  productId: string,
+productId: string, movementType?: MovementType,
 ): Promise<StockMovement[]> {
-  return prisma.stockMovement.findMany({ where: { productId } });
+  const whereClause = {
+  productId,
+  ...(movementType !== undefined ? { type: movementType } : {}),
+};
+  return prisma.stockMovement.findMany({ where: whereClause });
 }

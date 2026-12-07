@@ -163,9 +163,9 @@ export async function adjustStock(
 }
 
 export async function listStockMovementsByProductId(
-  productId: string,
+  productId: string, movementType?: MovementType
 ): Promise<StockMovement[]> {
-  return findMovementsByProductId(productId);
+  return findMovementsByProductId(productId, movementType);
 }
 
 export async function listLowStockProducts(
