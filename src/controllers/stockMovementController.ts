@@ -56,6 +56,31 @@ export async function listStockMovementsController(
 ) {
   const id = req.params.id;
   const rawType = req.query.type;
+  const rawPage = req.query.page;
+  const rawLimit = req.query.limit;
+
+  if (
+    (rawPage !== undefined && typeof rawPage !== "string") ||
+    (rawLimit !== undefined && typeof rawLimit !== "string")
+  ) {
+    return res.status(400).json({ message: "Invalid pagination parameters." });
+  }
+
+  const page = rawPage === undefined ? 1 : Number(rawPage);
+  const limit = rawLimit === undefined ? 10 : Number(rawLimit);
+
+  if (
+    !Number.isInteger(page) ||
+    page < 1 ||
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 100
+  ) {
+    return res.status(400).json({
+      message:
+        "Page must be a positive integer and limit must be between 1 and 100.",
+    });
+  }
 
   if (
     rawType !== undefined &&
@@ -79,6 +104,6 @@ export async function listStockMovementsController(
       .status(404)
       .json({ success: false, message: "Product not found!" });
   }
-  const movements = await listStockMovementsByProductId(id, rawType);
+  const movements = await listStockMovementsByProductId(id, page, limit, rawType);
   return res.json(movements);
 }

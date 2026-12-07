@@ -8,11 +8,19 @@ export async function saveMovement(
 }
 
 export async function findMovementsByProductId(
-productId: string, movementType?: MovementType,
+productId: string, skip: number, take: number, movementType?: MovementType
 ): Promise<StockMovement[]> {
   const whereClause = {
   productId,
   ...(movementType !== undefined ? { type: movementType } : {}),
 };
-  return prisma.stockMovement.findMany({ where: whereClause });
+  return prisma.stockMovement.findMany({ where: whereClause, skip, take, orderBy: { createdAt: "desc" } });
+}
+
+export async function countMovementsByProductId(productId: string, movementType?: MovementType): Promise<number> {
+  const whereClause = {
+    productId,
+    ...(movementType !== undefined ? { type: movementType } : {}),
+  };
+  return prisma.stockMovement.count({ where: whereClause });
 }

@@ -2,8 +2,8 @@ import type { Product, CreateProductInput } from "../types/product.js";
 import type { MovementType, StockMovement } from "../types/stockMovement.js";
 import { randomUUID } from "node:crypto";
 import {
+  countMovementsByProductId,
   findMovementsByProductId,
-  saveMovement,
 } from "../repositories/stockMovementRepository.js";
 import {
   saveProduct,
@@ -15,6 +15,7 @@ import {
   countProducts,
 } from "../repositories/productRepository.js";
 import type { UpdateProductInput, ProductPagination, ProductSortField, SortOrder } from "../types/product.js";
+import type { StockMovementPagination } from "../types/stockMovement.js";
 import { saveStockAdjustment } from "../repositories/stockAdjustmentRepository.js";
 
 export async function createProduct(
@@ -163,9 +164,22 @@ export async function adjustStock(
 }
 
 export async function listStockMovementsByProductId(
-  productId: string, movementType?: MovementType
-): Promise<StockMovement[]> {
-  return findMovementsByProductId(productId, movementType);
+  productId: string, page: number, limit: number, movementType?: MovementType
+): Promise<StockMovementPagination> {
+  const skip = (page - 1) * limit;
+  const movements = await findMovementsByProductId(productId, skip, limit, movementType);
+  const totalMovements = await countMovementsByProductId(productId, movementType);
+
+  return {
+    movements,
+    pagination: {
+      page,
+      limit,
+      totalMovements,
+      totalPages: Math.ceil(totalMovements / limit),
+    },
+  };
+  
 }
 
 export async function listLowStockProducts(
