@@ -55,6 +55,17 @@ export async function listStockMovementsController(
   res: Response,
 ) {
   const id = req.params.id;
+  const rawType = req.query.type;
+
+  if (
+    rawType !== undefined &&
+    (typeof rawType !== "string" || (rawType !== "entry" && rawType !== "loss"))
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid movement type. Use 'entry' or 'loss'.",
+    });
+  }
 
   if (typeof id !== "string")
     return res.status(400).json({
@@ -68,6 +79,6 @@ export async function listStockMovementsController(
       .status(404)
       .json({ success: false, message: "Product not found!" });
   }
-  const movements = await listStockMovementsByProductId(id);
+  const movements = await listStockMovementsByProductId(id, rawType);
   return res.json(movements);
 }
