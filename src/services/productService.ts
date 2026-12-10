@@ -164,11 +164,11 @@ export async function adjustStock(
 }
 
 export async function listStockMovementsByProductId(
-  productId: string, page: number, limit: number, movementType?: MovementType
+  productId: string, page: number, limit: number, movementType?: MovementType, fromDate?: Date, toDate?: Date
 ): Promise<StockMovementPagination> {
   const skip = (page - 1) * limit;
-  const movements = await findMovementsByProductId(productId, skip, limit, movementType);
-  const totalMovements = await countMovementsByProductId(productId, movementType);
+  const movements = await findMovementsByProductId(productId, skip, limit, movementType, fromDate, toDate);
+  const totalMovements = await countMovementsByProductId(productId, movementType, fromDate, toDate);
 
   return {
     movements,
