@@ -59,6 +59,32 @@ export async function listStockMovementsController(
   const rawPage = req.query.page;
   const rawLimit = req.query.limit;
 
+  const rawFromDate = req.query.from;
+  const rawToDate = req.query.to;
+
+  if (
+    (rawFromDate !== undefined && typeof rawFromDate !== "string") ||
+    (rawToDate !== undefined && typeof rawToDate !== "string")
+  ) {
+    return res.status(400).json({ message: "Invalid date parameters." });
+  }
+
+  const fromDate = rawFromDate === undefined ? undefined : new Date(rawFromDate);
+  const toDate = rawToDate === undefined ? undefined : new Date(rawToDate);
+
+  if (fromDate !== undefined && toDate !== undefined && fromDate > toDate) {
+    return res.status(400).json({
+      message: "`from` must be earlier than or equal to `to`.",
+    });
+  }
+
+  if (
+    (fromDate !== undefined && Number.isNaN(fromDate.getTime())) ||
+    (toDate !== undefined && Number.isNaN(toDate.getTime()))
+  ) {
+    return res.status(400).json({ message: "Invalid date format." });
+  }
+
   if (
     (rawPage !== undefined && typeof rawPage !== "string") ||
     (rawLimit !== undefined && typeof rawLimit !== "string")
@@ -104,6 +130,13 @@ export async function listStockMovementsController(
       .status(404)
       .json({ success: false, message: "Product not found!" });
   }
-  const movements = await listStockMovementsByProductId(id, page, limit, rawType);
+  const movements = await listStockMovementsByProductId(
+    id,
+    page,
+    limit,
+    rawType,
+    fromDate,
+    toDate
+  );
   return res.json(movements);
 }

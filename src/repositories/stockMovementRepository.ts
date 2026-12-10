@@ -8,19 +8,49 @@ export async function saveMovement(
 }
 
 export async function findMovementsByProductId(
-productId: string, skip: number, take: number, movementType?: MovementType
+  productId: string,
+  skip: number,
+  take: number,
+  movementType?: MovementType,
+  fromDate?: Date,
+  toDate?: Date,
 ): Promise<StockMovement[]> {
-  const whereClause = {
-  productId,
-  ...(movementType !== undefined ? { type: movementType } : {}),
-};
-  return prisma.stockMovement.findMany({ where: whereClause, skip, take, orderBy: { createdAt: "desc" } });
-}
+  const createdAtFilter = {
+    ...(fromDate !== undefined ? { gte: fromDate } : {}),
+    ...(toDate !== undefined ? { lte: toDate } : {}),
+  };
 
-export async function countMovementsByProductId(productId: string, movementType?: MovementType): Promise<number> {
   const whereClause = {
     productId,
     ...(movementType !== undefined ? { type: movementType } : {}),
+    ...(fromDate !== undefined || toDate !== undefined
+      ? { createdAt: createdAtFilter }
+      : {}),
+  };
+  return prisma.stockMovement.findMany({
+    where: whereClause,
+    skip,
+    take,
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function countMovementsByProductId(
+  productId: string,
+  movementType?: MovementType,
+  fromDate?: Date,
+  toDate?: Date,
+): Promise<number> {
+  const createdAtFilter = {
+    ...(fromDate !== undefined ? { gte: fromDate } : {}),
+    ...(toDate !== undefined ? { lte: toDate } : {}),
+  };
+  const whereClause = {
+    productId,
+    ...(movementType !== undefined ? { type: movementType } : {}),
+    ...(fromDate !== undefined || toDate !== undefined
+      ? { createdAt: createdAtFilter }
+      : {}),
   };
   return prisma.stockMovement.count({ where: whereClause });
 }
