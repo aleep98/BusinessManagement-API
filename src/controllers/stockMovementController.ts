@@ -33,6 +33,7 @@ export async function createStockMovementController(
       product,
       result.data.type,
       result.data.quantity,
+      result.data.reason
     );
     return res.status(201).json(adjustment);
   } catch (error) {
