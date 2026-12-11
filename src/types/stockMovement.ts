@@ -6,6 +6,7 @@ export interface StockMovement {
   quantity: number;
   createdAt: Date;
   type: MovementType;
+  reason: string | null;
 }
 
 export interface StockMovementPagination {
