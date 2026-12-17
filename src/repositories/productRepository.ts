@@ -1,18 +1,33 @@
 import type { Product, ProductSortField, SortOrder } from "../types/product.js";
+import type { ProductRevision } from "../generated/prisma/client.js";
 import { prisma } from "../database/prismaClient.js";
 
 export async function saveProduct(product: Product): Promise<Product> {
   return prisma.product.create({ data: product });
 }
 
-export async function findAllProducts(skip: number, take: number, sortField: ProductSortField, sortOrder: SortOrder, search?: string): Promise<Product[]> {
-  const whereClause = search === undefined ? {} : {
-    OR: [
-      { name: { contains: search} },
-      { description: { contains: search } }
-    ]
-  };
-  return prisma.product.findMany({ skip, take, orderBy: { [sortField]: sortOrder }, where: whereClause });
+export async function findAllProducts(
+  skip: number,
+  take: number,
+  sortField: ProductSortField,
+  sortOrder: SortOrder,
+  search?: string,
+): Promise<Product[]> {
+  const whereClause =
+    search === undefined
+      ? {}
+      : {
+          OR: [
+            { name: { contains: search } },
+            { description: { contains: search } },
+          ],
+        };
+  return prisma.product.findMany({
+    skip,
+    take,
+    orderBy: { [sortField]: sortOrder },
+    where: whereClause,
+  });
 }
 
 export async function findProductById(
@@ -36,18 +51,30 @@ export async function replaceProduct(product: Product): Promise<boolean> {
   return result.count > 0;
 }
 
-export async function findProductsByCategory(skip: number, take: number, sortField: ProductSortField, sortOrder: SortOrder,
-  category: string, search?: string
+export async function findProductsByCategory(
+  skip: number,
+  take: number,
+  sortField: ProductSortField,
+  sortOrder: SortOrder,
+  category: string,
+  search?: string,
 ): Promise<Product[]> {
-  const whereClause = search === undefined ? { category } :
-  {
-    category,
-    OR: [
-      { name: { contains: search} },
-      { description: { contains: search} }
-    ]
-  }
-  return prisma.product.findMany({ where: whereClause, skip, take, orderBy: { [sortField]: sortOrder } });
+  const whereClause =
+    search === undefined
+      ? { category }
+      : {
+          category,
+          OR: [
+            { name: { contains: search } },
+            { description: { contains: search } },
+          ],
+        };
+  return prisma.product.findMany({
+    where: whereClause,
+    skip,
+    take,
+    orderBy: { [sortField]: sortOrder },
+  });
 }
 
 export async function findProductsWithStockAtMost(
@@ -59,7 +86,30 @@ export async function findProductsWithStockAtMost(
   return result;
 }
 
-export function countProducts(category?: string, search?: string): Promise<number> {
+export async function saveProductRevision(product: Product): Promise<ProductRevision> {
+  return prisma.productRevision.create({
+    data: {
+      productId: product.id,
+      name: product.name,
+      description: product.description,
+      price: product.price,
+      quantityInStock: product.quantityInStock,
+      category: product.category,
+    },
+  });
+}
+
+export async function findProductRevisions(productId: string): Promise<ProductRevision[]> {
+  return prisma.productRevision.findMany({
+    where: { productId: productId },
+    orderBy: { changedAt: 'desc' },
+  });
+}
+
+export function countProducts(
+  category?: string,
+  search?: string,
+): Promise<number> {
   const whereClause = {
     ...(category !== undefined ? { category } : {}),
     ...(search !== undefined

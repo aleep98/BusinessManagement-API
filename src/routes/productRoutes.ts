@@ -5,6 +5,7 @@ import {
   listLowStockProductsController,
   listProductsController,
   updateProductController,
+  getProductRevisionsController,
 } from "../controllers/productController.js";
 import { createStockMovementController, listStockMovementsController } from "../controllers/stockMovementController.js";
 
@@ -12,6 +13,7 @@ const router = Router();
 
 router.get("/", listProductsController);
 router.post("/", createProductController);
+router.get("/:id/revisions", getProductRevisionsController);
 router.get("/low-stock", listLowStockProductsController);
 router.get("/:id", getProductByIdController);
 router.patch("/:id", updateProductController);

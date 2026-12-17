@@ -1,5 +1,6 @@
 import type { Product, CreateProductInput } from "../types/product.js";
 import type { MovementType, StockMovement } from "../types/stockMovement.js";
+import type { ProductRevision } from "../generated/prisma/client.js";
 import { randomUUID } from "node:crypto";
 import {
   countMovementsByProductId,
@@ -13,6 +14,8 @@ import {
   findProductsByCategory,
   findProductsWithStockAtMost,
   countProducts,
+  saveProductRevision,
+  findProductRevisions
 } from "../repositories/productRepository.js";
 import type { UpdateProductInput, ProductPagination, ProductSortField, SortOrder } from "../types/product.js";
 import type { StockMovementPagination } from "../types/stockMovement.js";
@@ -121,8 +124,10 @@ export async function updateProduct(
   const currentProduct = await findProductById(productId);
 
   if (currentProduct === undefined) {
-    return undefined;
+     return undefined;
   }
+
+  await saveProductRevision(currentProduct);
 
   const updatedProduct: Product = {
     ...currentProduct,
@@ -135,6 +140,10 @@ export async function updateProduct(
   }
 
   return updatedProduct;
+}
+
+export function listProductRevisions(productId: string): Promise<ProductRevision[]> {
+  return findProductRevisions(productId);
 }
 
 export function createStockMovement(
