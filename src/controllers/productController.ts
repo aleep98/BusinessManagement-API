@@ -3,6 +3,7 @@ import {
   createProduct,
   getProductById,
   listLowStockProducts,
+  listProductRevisions,
   listProducts,
   updateProduct,
 } from "../services/productService.js";
@@ -154,4 +155,30 @@ export async function listLowStockProductsController(
   }
 
   return res.json(await listLowStockProducts(threshold));
+}
+
+export async function getProductRevisionsController(req: Request, res: Response) {
+  const productId = req.params.id;
+
+  if (typeof productId !== "string") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid product ID",
+
+    });
+
+    
+  }
+  const product = await getProductById(productId);
+
+  if (product === undefined) {
+    return res.status(404).json({
+      success: false,
+      message: "Product not found!",
+    });
+  }
+
+
+  const productRevisions = await listProductRevisions(productId);
+  return res.json(productRevisions);
 }
