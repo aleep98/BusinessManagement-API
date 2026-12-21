@@ -119,7 +119,7 @@ export function updateProductStock(
 
 export async function updateProduct(
   productId: string,
-  changes: UpdateProductInput,
+  changes: UpdateProductInput, managerId: string
 ): Promise<Product | undefined> {
   const currentProduct = await findProductById(productId);
 
@@ -127,7 +127,7 @@ export async function updateProduct(
      return undefined;
   }
 
-  await saveProductRevision(currentProduct);
+  await saveProductRevision(currentProduct, managerId);
 
   const updatedProduct: Product = {
     ...currentProduct,
@@ -142,7 +142,7 @@ export async function updateProduct(
   return updatedProduct;
 }
 
-export function listProductRevisions(productId: string): Promise<ProductRevision[]> {
+export function listProductRevisions(productId: string) {
   return findProductRevisions(productId);
 }
 

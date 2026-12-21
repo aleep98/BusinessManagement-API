@@ -86,7 +86,10 @@ export async function findProductsWithStockAtMost(
   return result;
 }
 
-export async function saveProductRevision(product: Product): Promise<ProductRevision> {
+export async function saveProductRevision(
+  product: Product,
+  managerId: string,
+): Promise<ProductRevision> {
   return prisma.productRevision.create({
     data: {
       productId: product.id,
@@ -95,14 +98,26 @@ export async function saveProductRevision(product: Product): Promise<ProductRevi
       price: product.price,
       quantityInStock: product.quantityInStock,
       category: product.category,
+      managerId: managerId,
     },
   });
 }
 
-export async function findProductRevisions(productId: string): Promise<ProductRevision[]> {
+export async function findProductRevisions(
+  productId: string,
+) {
   return prisma.productRevision.findMany({
     where: { productId: productId },
-    orderBy: { changedAt: 'desc' },
+    orderBy: { changedAt: "desc" },
+    include: {
+      manager: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
   });
 }
 
