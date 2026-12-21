@@ -124,7 +124,7 @@ export async function updateProductController(req: Request, res: Response) {
     });
   }
 
-  const updatedProduct = await updateProduct(id, changes);
+  const updatedProduct = await updateProduct(id, changes, res.locals.managerId);
   if (updatedProduct === undefined) {
     return res.status(404).json({ errors: "Product not found." });
   }
