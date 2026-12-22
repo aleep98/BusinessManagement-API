@@ -11,3 +11,8 @@ export async function findManagerByEmail(email: string): Promise<Manager | undef
     const manager = await prisma.manager.findUnique({ where: { email } });
     return manager ?? undefined;
 }
+
+export async function findManagerById(managerId: string): Promise<Manager | undefined> {
+    const manager = await prisma.manager.findUnique({ where: { id: managerId } });
+    return manager ?? undefined;
+}
