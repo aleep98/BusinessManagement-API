@@ -32,6 +32,7 @@ model Manager {
   passwordHash String
   createdAt    DateTime          @default(now())
   revisions    ProductRevision[]
+  role         ManagerRole       @default(MANAGER)
 }
 
 model ProductRevision {
@@ -67,4 +68,9 @@ model StockMovement {
 enum MovementType {
   entry
   loss
+}
+
+enum ManagerRole {
+  ADMIN
+  MANAGER
 }

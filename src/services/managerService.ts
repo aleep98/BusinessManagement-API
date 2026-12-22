@@ -1,6 +1,7 @@
-import type { Manager } from "../generated/prisma/client.js";
+import type { Manager, ManagerRole } from "../generated/prisma/client.js";
 import {
   findManagerByEmail,
+  findManagerById,
   saveManager,
 } from "../repositories/managerRepository.js";
 import { hash, verify } from "@node-rs/argon2";
@@ -47,4 +48,9 @@ export async function authenticateManager(
     email: manager.email,
     createdAt: manager.createdAt,
   }
+}
+
+export async function getManagerRole(managerId: string): Promise<ManagerRole | undefined> {
+  const manager = await findManagerById(managerId);
+  return manager?.role;
 }
