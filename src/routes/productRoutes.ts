@@ -14,11 +14,11 @@ const router = Router();
 
 router.patch("/:id", requireAuth, updateProductController);
 router.get("/", listProductsController);
-router.post("/", createProductController);
+router.post("/", requireAuth, createProductController);
 router.get("/:id/revisions", getProductRevisionsController);
 router.get("/low-stock", listLowStockProductsController);
 router.get("/:id", getProductByIdController);
-router.post("/:id/stock-movements", createStockMovementController);
+router.post("/:id/stock-movements", requireAuth, createStockMovementController);
 router.get("/:id/stock-movements", listStockMovementsController);
 
 export default router;
