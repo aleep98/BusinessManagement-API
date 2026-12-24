@@ -16,6 +16,12 @@ export async function createStockMovementController(
       success: false,
     });
 
+  const managerId = res.locals.managerId;
+
+  if (typeof managerId !== "string") {
+    return res.status(401).json({ error: "Access token required." });
+  }
+
   const result = createStockMovementSchema.safeParse(req.body);
 
   if (result.success === false) {
@@ -33,7 +39,8 @@ export async function createStockMovementController(
       product,
       result.data.type,
       result.data.quantity,
-      result.data.reason
+      result.data.reason,
+      managerId,
     );
     return res.status(201).json(adjustment);
   } catch (error) {
@@ -70,7 +77,8 @@ export async function listStockMovementsController(
     return res.status(400).json({ message: "Invalid date parameters." });
   }
 
-  const fromDate = rawFromDate === undefined ? undefined : new Date(rawFromDate);
+  const fromDate =
+    rawFromDate === undefined ? undefined : new Date(rawFromDate);
   const toDate = rawToDate === undefined ? undefined : new Date(rawToDate);
 
   if (fromDate !== undefined && toDate !== undefined && fromDate > toDate) {
@@ -137,7 +145,7 @@ export async function listStockMovementsController(
     limit,
     rawType,
     fromDate,
-    toDate
+    toDate,
   );
   return res.json(movements);
 }

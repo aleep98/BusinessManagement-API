@@ -7,6 +7,7 @@ export interface StockMovement {
   createdAt: Date;
   type: MovementType;
   reason: string | null;
+  managerId: string | null;
 }
 
 export interface StockMovementPagination {
