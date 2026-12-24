@@ -26,13 +26,14 @@ model Product {
 }
 
 model Manager {
-  id           String            @id @default(uuid())
-  name         String
-  email        String            @unique
-  passwordHash String
-  createdAt    DateTime          @default(now())
-  revisions    ProductRevision[]
-  role         ManagerRole       @default(MANAGER)
+  id             String            @id @default(uuid())
+  name           String
+  email          String            @unique
+  passwordHash   String
+  createdAt      DateTime          @default(now())
+  revisions      ProductRevision[]
+  role           ManagerRole       @default(MANAGER)
+  stockMovements StockMovement[]
 }
 
 model ProductRevision {
@@ -60,7 +61,9 @@ model StockMovement {
   createdAt DateTime     @default(now())
   reason    String?
 
-  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  managerId String?
+  manager   Manager? @relation(fields: [managerId], references: [id], onDelete: Restrict)
 
   @@index([productId])
 }

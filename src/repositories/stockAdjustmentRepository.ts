@@ -23,6 +23,7 @@ export async function saveStockAdjustment(
         quantity: movement.quantity,
         type: movement.type,
         reason: movement.reason,
+        managerId: movement.managerId,
       },
     });
     return { updatedProduct: savedProduct, movement: savedMovement };

@@ -150,7 +150,8 @@ export function createStockMovement(
   product: Product,
   movementType: MovementType,
   quantity: number,
-  reason?: string,
+  reason: string | undefined,
+  managerId: string
 ): StockMovement {
   return {
     id: randomUUID(),
@@ -159,6 +160,7 @@ export function createStockMovement(
     createdAt: new Date(),
     type: movementType,
     reason : reason ?? null,
+    managerId
   };
 }
 
@@ -166,11 +168,13 @@ export async function adjustStock(
   product: Product,
   movementType: MovementType,
   quantity: number,
-  reason?: string
+  reason: string | undefined,
+  managerId: string
+  
 ): Promise<{ updatedProduct: Product; movement: StockMovement }> {
   const updatedProduct = updateProductStock(product, movementType, quantity);
   
-  const movement = createStockMovement(product, movementType, quantity, reason);
+  const movement = createStockMovement(product, movementType, quantity, reason, managerId);
 
   return saveStockAdjustment(updatedProduct, movement);
 }
